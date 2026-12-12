@@ -169,6 +169,9 @@ namespace Xbox360_Achivement_Unlocker.Pages
 
         private void AddGameProfileBtn_Click(object sender, RoutedEventArgs e)
         {
+            MessageBox.Show("Comming Soon.", "Comming Soon", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+
             if (_appViewModel.XboxProfileData == null)
             {
                 MessageBox.Show("No profile data loaded.", "Add Game", MessageBoxButton.OK, MessageBoxImage.Warning);
