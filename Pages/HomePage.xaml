@@ -1,0 +1,81 @@
+<UserControl x:Class="Xbox360_Achivement_Unlocker.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Width="923" Height="596">
+        <StackPanel Margin="8,4,8,18">
+            <TextBlock Text="Dashboard" Foreground="#F2F5EF" FontSize="25" FontWeight="SemiBold" />
+            <TextBlock Text="Your Xbox 360 profile at a glance" Foreground="#A0AAA0" FontSize="13" Margin="0,4,0,20" />
+
+            <WrapPanel>
+                <Border Width="288" MinHeight="112" Margin="0,0,12,12" Padding="17" CornerRadius="12"
+                        Background="#252C2B" BorderBrush="#3A4936" BorderThickness="1" Height="113.163333333333">
+                    <StackPanel>
+                        <TextBlock Text="GAMERSCORE" Foreground="#A0AAA0" FontSize="11" FontWeight="SemiBold" />
+                        <TextBlock x:Name="TotalGscore" Text="0 G" Foreground="#7CCB36" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="Profile total" Foreground="#899688" FontSize="11" />
+                    </StackPanel>
+                </Border>
+                <Border Width="288" MinHeight="112" Margin="0,0,12,12" Padding="17" CornerRadius="12"
+                        Background="#252C2B" BorderBrush="#3A4936" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="ACHIEVEMENTS" Foreground="#A0AAA0" FontSize="11" FontWeight="SemiBold" />
+                        <TextBlock x:Name="TotalAchivement" Text="0 / 0" Foreground="#F2F5EF" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="Unlocked" Foreground="#899688" FontSize="11" />
+                    </StackPanel>
+                </Border>
+                <Border Width="288" MinHeight="112" Margin="0,0,12,12" Padding="17" CornerRadius="12"
+                        Background="#252C2B" BorderBrush="#3A4936" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="GAMES" Foreground="#A0AAA0" FontSize="11" FontWeight="SemiBold" />
+                        <TextBlock x:Name="TotalGame" Text="0" Foreground="#F2F5EF" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,0" />
+                        <TextBlock Text="In your profile" Foreground="#899688" FontSize="11" />
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+            <TextBlock Text="Profile" Foreground="#F2F5EF" FontSize="25" FontWeight="SemiBold" />
+            <TextBlock Text="View your Xbox 360 player information" Foreground="#A0AAA0" FontSize="13" />
+            <Border Background="#252C2B" BorderBrush="#3A4936" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,4,0,0">
+                <StackPanel>
+                    <TextBlock Text="Player information" Foreground="#F2F5EF" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Gamertag" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />
+                        <TextBox x:Name="GamertagTextBox" Grid.Row="0" Grid.Column="1" Height="36" Padding="10,7"
+                            Background="#1D2225" Foreground="#F2F5EF" BorderBrush="#465344" CaretBrush="#7CCB36"
+                            ToolTip="Enter or display the profile gamertag" />
+
+                        <TextBlock Grid.Row="1" Text="XUID" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />
+                        <TextBox x:Name="XuidTextBox" Grid.Row="1" Grid.Column="1" Height="36" Padding="10,7" Margin="0,10,0,0"
+                            Background="#1D2225" Foreground="#F2F5EF" BorderBrush="#465344" CaretBrush="#7CCB36" />
+
+                        <TextBlock Grid.Row="2" Text="Gamerscore" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />
+                        <TextBox x:Name="GamerscoreTextBox" Grid.Row="2" Grid.Column="1" Height="36" Padding="10,7" Margin="0,10,0,0"
+                            Background="#1D2225" Foreground="#F2F5EF" BorderBrush="#465344" CaretBrush="#7CCB36" />
+
+                        <TextBlock Grid.Row="3" Text="Location" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />
+                        <TextBox x:Name="LocationTextBox" Grid.Row="3" Grid.Column="1" Height="36" Padding="10,7" Margin="0,10,0,0"
+                            Background="#1D2225" Foreground="#F2F5EF" BorderBrush="#465344" CaretBrush="#7CCB36" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                        <Button Content="Load Profile" Click="LoadProfile_Click" Padding="18,10" Margin="0,0,10,0"
+                            Background="#7CCB36" Foreground="#172018" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" />
+                        <Button Content="Clear fields" Click="ClearFields_Click" Padding="18,10"
+                            Background="#354333" Foreground="#F2F5EF" BorderBrush="#52634B" BorderThickness="1" Cursor="Hand" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

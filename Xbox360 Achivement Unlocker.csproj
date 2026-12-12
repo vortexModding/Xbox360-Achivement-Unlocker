@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Xbox360_Achivement_Unlocker</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Util\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Util\KV.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Xceed.Wpf.Toolkit" Version="4.6.23520.1445" />
+    <ProjectReference Include="Util\X360\X360\X360.csproj" />
+  </ItemGroup>
+
+</Project>
