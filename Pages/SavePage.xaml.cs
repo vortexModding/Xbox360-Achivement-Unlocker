@@ -20,16 +20,6 @@ namespace Xbox360_Achivement_Unlocker.Pages
             _appViewModel = appViewModel;
         }
 
-        private static void ShowNotConnectedMessage(string action)
-        {
-            MessageBox.Show(
-                $"L'action « {action} » n'est pas encore connectée à un gestionnaire de sauvegardes.\n\nAjoute ici ton code d'import, d'export ou de backup.",
-                "Save Manager",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-
-
         bool CheckBeforSave()
         {
             Debug.WriteLine("Verifying Hash Structure... (Give it a few minutes)");
@@ -61,6 +51,7 @@ namespace Xbox360_Achivement_Unlocker.Pages
 
             return true;
         }
+        
 
         private bool SaveProfileFile()
         {
@@ -82,6 +73,34 @@ namespace Xbox360_Achivement_Unlocker.Pages
 
             Debug.WriteLine("Package fixed");
             return true;
+        }
+
+        private bool BackupProfileFile()
+        {
+            try
+            {
+                if (_appViewModel.BackupBufferFile == null)
+                    throw new InvalidOperationException("No backup buffer file available.");
+
+                if (string.IsNullOrWhiteSpace(_appViewModel.PathProfileFile))
+                    throw new InvalidOperationException("No profile file path available.");
+
+                string backupDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Backup");
+                Directory.CreateDirectory(backupDirectory);
+
+                string profileName = Path.GetFileNameWithoutExtension(_appViewModel.PathProfileFile);
+                string timestamp = DateTime.Now.ToString("dd-MM-yy HH-mm-ss");
+                string backupPath = Path.Combine(backupDirectory, $"[{timestamp}]{profileName}.bak");
+
+                File.WriteAllBytes(backupPath, _appViewModel.BackupBufferFile.ToArray());
+                Debug.WriteLine($"Backup saved to {backupPath}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to create backup: {ex.Message}");
+                return false;
+            }
         }
 
         private void SaveProfileToFile(string destinationPath)
@@ -136,6 +155,12 @@ namespace Xbox360_Achivement_Unlocker.Pages
                     return;
                 }
 
+                if (!BackupProfileFile())
+                {
+                    MessageBox.Show("Failed to create profile backup. The profile was not saved.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
                 SaveProfileToFile(saveFileDialog.FileName);
                 MessageBox.Show("Profile saved successfully.", "Save Profile", MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -143,6 +168,11 @@ namespace Xbox360_Achivement_Unlocker.Pages
             {
                 MessageBox.Show($"Failed to save profile: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void CheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

@@ -59,8 +59,8 @@
                         <TextBox x:Name="XuidTextBox" Grid.Row="1" Grid.Column="1" Height="36" Padding="10,7" Margin="0,10,0,0"
                             Background="#1D2225" Foreground="#F2F5EF" BorderBrush="#465344" CaretBrush="#7CCB36" />
 
-                        <TextBlock Grid.Row="2" Text="Gamerscore" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />
-                        <TextBox x:Name="GamerscoreTextBox" Grid.Row="2" Grid.Column="1" Height="36" Padding="10,7" Margin="0,10,0,0"
+                        <TextBlock Grid.Row="2" Text="Zone" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />
+                        <TextBox x:Name="ZoneTextBox" Grid.Row="2" Grid.Column="1" Height="36" Padding="10,7" Margin="0,10,0,0"
                             Background="#1D2225" Foreground="#F2F5EF" BorderBrush="#465344" CaretBrush="#7CCB36" />
 
                         <TextBlock Grid.Row="3" Text="Location" Foreground="#A0AAA0" VerticalAlignment="Center" Margin="0,8" />

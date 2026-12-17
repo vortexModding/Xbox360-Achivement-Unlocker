@@ -5,24 +5,17 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="8,4,8,18">
             <TextBlock Text="Save Manager" Foreground="#F2F5EF" FontSize="25" FontWeight="SemiBold" />
-            <TextBlock Text="Import, export and back up your game saves" Foreground="#A0AAA0" FontSize="13" Margin="0,4,0,20" />
+            <TextBlock Text="export and backup your profile" Foreground="#A0AAA0" FontSize="13" Margin="0,4,0,20" />
 
             <Border Background="#252C2B" BorderBrush="#3A4936" BorderThickness="1" CornerRadius="12" Padding="18">
                 <StackPanel>
-                    <TextBlock Text="Save file actions" Foreground="#F2F5EF" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock Text="Save file actions" Foreground="#F2F5EF" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,5" />
                     <WrapPanel>
                         <Button x:Name="SaveProfileBtn" Content="Save Profile" Click="SaveProfileBtn_Click" Padding="18,11" Margin="0,0,10,10"
                                 Background="#7CCB36" Foreground="#172018" BorderThickness="0" FontWeight="SemiBold" Cursor="Hand" />
                         <CheckBox Content="Make Backup" Foreground="#F2F5EF" VerticalAlignment="Center"
-                                  Margin="0,0,0,10" />
+                                  Margin="0,0,0,10" Checked="CheckBox_Checked" IsChecked="True" FontSize="16"/>
                     </WrapPanel>
-                </StackPanel>
-            </Border>
-
-            <Border Background="#252C2B" BorderBrush="#3A4936" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,14,0,0">
-                <StackPanel>
-                    <TextBlock Text="Recent files" Foreground="#F2F5EF" FontSize="17" FontWeight="SemiBold" />
-                    <TextBlock Text="No save files loaded." Foreground="#899688" FontSize="12" Margin="0,12,0,0" />
                 </StackPanel>
             </Border>
         </StackPanel>

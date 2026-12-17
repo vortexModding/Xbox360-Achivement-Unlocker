@@ -122,7 +122,8 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- LEFT SIDEBAR -->
-                <Border Grid.Column="0" Background="{StaticResource SidebarBackground}">
+                <Border Grid.Column="0" Background="{StaticResource SidebarBackground}"
+                        CornerRadius="18,0,0,18">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="122" />
@@ -200,12 +201,14 @@
                         </StackPanel>
 
                         <TextBlock Grid.Row="2" Text="V1.0" Foreground="#899688"
-                                   FontSize="9" VerticalAlignment="Center" Margin="27,0,0,0" />
+                                   FontSize="9" VerticalAlignment="Top" Margin="10,26,0,0" HorizontalAlignment="Left" Width="45" />
                     </Grid>
                 </Border>
 
                 <!-- MAIN CONTENT -->
-                <Grid Grid.Column="1" Background="{StaticResource WindowBackground}" ClipToBounds="True">
+                <Border Grid.Column="1" Background="{StaticResource WindowBackground}"
+                        CornerRadius="0,18,18,0" />
+                <Grid Grid.Column="1" Background="Transparent" ClipToBounds="True">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="160" />
                         <RowDefinition Height="*" />
@@ -219,7 +222,7 @@
                                 <TextBlock Text="Xbox 360 Achievement Unlocker"
                                            Foreground="{StaticResource PrimaryText}"
                                            FontSize="28" FontWeight="Light" TextAlignment="Center" />
-                                <TextBlock Text="Manage your profile and achievements"
+                                <TextBlock Text="Manage your profile achievements"
                                            Foreground="{StaticResource SecondaryText}"
                                            FontSize="14" TextAlignment="Center" Margin="0,5,0,0" />
                             </StackPanel>

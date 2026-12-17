@@ -69,7 +69,7 @@ namespace X360.STFS
         /// <summary>
         /// Has Dash and Account
         /// </summary>
-        public bool IsValidProfile { get { return (xUserFile != null && xUserFile != null); }}
+        public bool IsValidProfile { get { return (xUserFile != null && xUserGPD != null); }}
         /// <summary>
         /// Has Dash GPD
         /// </summary>
@@ -249,6 +249,11 @@ namespace X360.STFS
             if (xboth)
             {
                 FileEntry xacct = GetFile("Account");
+                if (xacct == null)
+                    AddToLog("Profile account entry is missing from the package.");
+                else if (xacct.Size != 404)
+                    AddToLog($"Profile account entry has an unexpected size: {xacct.Size} bytes (expected 404).");
+
                 if (xacct != null && xacct.Size == 404)
                 {
                     if (HasValidAccount)
@@ -291,6 +296,11 @@ namespace X360.STFS
                 {
                     try
                     {
+                        long extractedLength = xFFIO.Length;
+                        xFFIO.Position = 0;
+                        byte[] dashHeader = xFFIO.ReadBytes((int)Math.Min(0x18, extractedLength));
+                        AddToLog($"Dash payload: entry size {xdash.Size} bytes, extracted length {extractedLength}, header {BitConverter.ToString(dashHeader)}.");
+                        xFFIO.Position = 0;
                         xFFIO.Close();
                         if (HasDashGPD)
                             xUserGPD.xIO.Dispose();
@@ -298,12 +308,17 @@ namespace X360.STFS
                         xreturn &= xUserGPD.IsValid;
                         if (!xUserGPD.IsValid)
                         {
+                            AddToLog("Dash parser returned an invalid GPD object.");
                             xUserGPD = null;
                             xFFIO.Dispose();
                             VariousFunctions.DeleteFile(xFFIO.FileNameLong);
                         }
                     }
-                    catch { xUserGPD = null; }
+                    catch (Exception ex)
+                    {
+                        AddToLog($"Failed to parse profile Dash GPD ({xdash.Size} bytes): {ex}");
+                        xUserGPD = null;
+                    }
                 }
             }
             return xreturn;
@@ -424,7 +439,10 @@ namespace X360.STFS
                     return false;
                 }
                 if (!MakeFile(xTitleGPD.TitleID.ToString("X").ToUpper() + ".gpd", xTitleGPD.xIO, AddType.Replace))
+                {
+                    LoadProfile(false);
                     return false;
+                }
                 if (!xSaveDash())
                 {
                     GetFile(xTitleGPD.TitleID.ToString("X").ToLower() + ".gpd").Delete();

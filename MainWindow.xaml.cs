@@ -25,13 +25,25 @@ namespace Xbox360_Achivement_Unlocker
         {
             if (!_appViewModel.ProfileIsLoaded)
             {
-                MessageBox.Show("Please load a profile first.", "Game List", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("load a profile first.", "Game List", MessageBoxButton.OK, MessageBoxImage.Warning);
 
                 HomeNav.IsChecked = true;
                 PageContent.Content = new HomePage(_appViewModel);
-                return false; // arrête le traitement du clic
+                return false; // stop mouse click
             }
             return true;
+        }
+
+        private void GoGameListPage()
+        {
+            if (!CheckBeforeShowPage() || _appViewModel.XboxProfileData == null)
+                return;
+            if (!_appViewModel.GamePageIsIni)
+            {
+                _appViewModel.ProfileGamesList = _appViewModel.GetGamesFromProfile(_appViewModel.XboxProfileData);
+                _appViewModel.GamePageIsIni = true;
+            }
+            PageContent.Content = new GameListPage(_appViewModel);
         }
 
         private void Navigation_Click(object sender, RoutedEventArgs e)
@@ -48,16 +60,7 @@ namespace Xbox360_Achivement_Unlocker
 
                 case "GameList":
                     {
-                        if (!CheckBeforeShowPage() || _appViewModel.XboxProfileData == null)
-                            return;
-
-                        if (!_appViewModel.GamePageIsIni)
-                        {
-                            _appViewModel.ProfileGamesList = _appViewModel.GetGamesFromProfile(_appViewModel.XboxProfileData);
-                            _appViewModel.GamePageIsIni = true;
-                        }
-
-                        PageContent.Content = new GameListPage(_appViewModel);
+                        GoGameListPage();
                     }
                     break;
 
@@ -73,10 +76,9 @@ namespace Xbox360_Achivement_Unlocker
                         }
                         else
                         {
-                            MessageBox.Show("Please Select a Game first.", "Game List", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            MessageBox.Show("Select a Game first.", "Game List", MessageBoxButton.OK, MessageBoxImage.Warning);
                             ProfileNav.IsChecked = true;
-                            //HomeNav.IsChecked = true;
-                            PageContent.Content = new GameListPage(_appViewModel);
+                            GoGameListPage();
                         }
                         PageContent.Content = new AchievementPage(_appViewModel);
                     }

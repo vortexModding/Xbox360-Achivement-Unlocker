@@ -209,7 +209,11 @@ namespace X360.STFS
             xPackage = x.xPackage;
         }
 
-        internal void xFixOffset() { xDirectoryOffset = xPackage.STFSStruct.GenerateDataOffset(xPackage.xFileBlocks[xEntryID / 0x40].ThisBlock) + ((0x40 * xEntryID) % 0x40); }
+        internal void xFixOffset()
+        {
+            xDirectoryOffset = xPackage.STFSStruct.GenerateDataOffset(xPackage.xFileBlocks[xEntryID / 0x40].ThisBlock) +
+                ((long)(xEntryID % 0x40) * 0x40);
+        }
 
         int DelFold(ushort foldID)
         {
@@ -1869,6 +1873,21 @@ namespace X360.STFS
                     xCurEnt++;
                 }
                 xFile.Flush();
+                foreach (FileEntry entry in xFileDirectory)
+                {
+                    if (!string.Equals(entry.Name, "FFFE07D1.gpd", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(entry.Name, "PEC", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(entry.Name, "Account", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(entry.Name, "liveid.bin", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    xFile.Position = 0x40L * entry.EntryID;
+                    byte[] serializedEntry = xFile.ReadBytes(0x40);
+                    int nameLength = Math.Min(serializedEntry[0x28] & 0x3F, 0x28);
+                    string serializedName = System.Text.Encoding.ASCII.GetString(serializedEntry, 0, nameLength);
+                    AddToLog($"Serialized directory map: object '{entry.Name}' -> slot {entry.EntryID}, bytes '{serializedName}'.");
+                }
+                xFile.Position = 0;
                 return true;
             }
             catch (Exception ex)
@@ -1939,12 +1958,16 @@ namespace X360.STFS
             // Fixes internal variables and then writes hashes
             AddToLog("Fixing Package variables");
             xDeleteChain(xFileBlocks);
+
             xFileBlocks = xEntAlloc;
             xSTFSStruct.xDirectoryBlock = xEntAlloc[0].ThisBlock;
+
             foreach (FileEntry x in xFileDirectory)
                 x.xFixOffset();
+
             foreach (FolderEntry x in xFolderDirectory)
                 x.xFixOffset();
+
             xWriteDescriptor(ref xIO);
             return !(xActive = false);
         }

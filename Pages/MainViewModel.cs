@@ -18,9 +18,10 @@ namespace Xbox360_Achivement_Unlocker
     {
         //GLOBAL VAR
         public MemoryStream? CurrentBufferFile;
+        public MemoryStream? BackupBufferFile;
         public string _gamertag = "";
         public string PathProfileFile = "";
-        public int _gamerscore = 0;
+        public uint _gamerscore = 0;
         public bool ProfileIsModified = false;
 
         //public List<string> Files = new List<string>();
@@ -43,7 +44,7 @@ namespace Xbox360_Achivement_Unlocker
             }
         }
 
-        public int Gamerscore
+        public uint Gamerscore
         {
             get => _gamerscore;
             set

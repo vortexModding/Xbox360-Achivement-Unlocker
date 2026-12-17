@@ -1,8 +1,12 @@
+using Microsoft.VisualBasic;
+using Microsoft.Win32;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Security.Cryptography;
+using System.Security.Policy;
 using System.Windows;
 using System.Windows.Controls;
-using System.Collections.ObjectModel;
 using X360;
 using X360.FATX;
 using X360.GDFX;
@@ -13,8 +17,6 @@ using X360.Profile;
 using X360.STFS;
 using X360.SVOD;
 using Xbox360_Achivement_Unlocker;
-using Microsoft.Win32;
-using System.IO;
 
 namespace Xbox360_Achivement_Unlocker.Pages
 {
@@ -26,6 +28,69 @@ namespace Xbox360_Achivement_Unlocker.Pages
         {
             InitializeComponent();
             _appViewModel = appViewModel;
+            RefreshProfileDisplay();
+        }
+
+        private void RefreshProfileDisplay()
+        {
+            ProfilePackage? profile = _appViewModel.XboxProfileData;
+            if (profile == null)
+            {
+                GamertagTextBox.Clear();
+                XuidTextBox.Clear();
+                ZoneTextBox.Clear();
+                LocationTextBox.Clear();
+                TotalGscore.Text = "0 G";
+                TotalAchivement.Text = "0 / 0";
+                TotalGame.Text = "0";
+                return;
+            }
+
+            if (profile.HasValidAccount)
+            {
+                _appViewModel.Gamertag = profile.UserFile.GetGamertag();
+                GamertagTextBox.Text = _appViewModel.Gamertag;
+                XuidTextBox.Text = profile.UserFile.IsLiveEnabled
+                    ? Convert.ToHexString(VariousFunctions.EndianConvert(BitConverter.GetBytes(profile.UserFile.XUID)))
+                    : "";
+            }
+            else
+            {
+                _appViewModel.Gamertag = "";
+                GamertagTextBox.Clear();
+                XuidTextBox.Clear();
+            }
+
+            if (profile.HasDashGPD)
+            {
+                UserInfo userInfo = profile.GetUserStrings();
+                LocationTextBox.Text = userInfo.Location ?? "";
+                
+                //Gamerscore
+                _appViewModel.Gamerscore = profile.UserGPD.CalculateGamerScoreTotal();
+
+                //Zone
+                Setting temp = profile.UserGPD.GetSetting(GPDIDs.GCardZone);
+                GamerZone[] zones = (GamerZone[])Enum.GetValues(typeof(GamerZone));
+                string ZoneStr = zones[((uint)temp.Data)].ToString();
+                ZoneTextBox.Text = ZoneStr;
+
+                //Total
+                TotalGscore.Text = $"{_appViewModel.Gamerscore} / {profile.UserGPD.CalculateGamerScorePossible()}G";
+                TotalAchivement.Text = $"{profile.UserGPD.CalculateAchievementsTotal()} / {profile.UserGPD.CalculateAchievementsPossible()}";
+                _appViewModel.ProfileGamesList = _appViewModel.GetGamesFromProfile(profile);
+                TotalGame.Text = _appViewModel.ProfileGamesList.Count.ToString();
+            }
+            else
+            {
+                _appViewModel.Gamerscore = 0;
+                _appViewModel.ProfileGamesList.Clear();
+                ZoneTextBox.Clear();
+                LocationTextBox.Clear();
+                TotalGscore.Text = "0 G";
+                TotalAchivement.Text = "0 / 0";
+                TotalGame.Text = "0";
+            }
         }
 
         private void IniProfile(MemoryStream BufferFile)
@@ -78,21 +143,33 @@ namespace Xbox360_Achivement_Unlocker.Pages
                         _appViewModel.ProfileIsLoaded = true;
                     }
                     else
+                    {
                         MessageBox.Show("This file does not have valid Xbox Profile information");
+                        Debug.WriteLine("This file does not have valid Xbox Profile information");
+                    }
 
-                    
                     if (!_appViewModel.XboxProfileData.IsValidProfile)
                     {
                         if (_appViewModel.XboxProfileData.HasValidAccount && !_appViewModel.XboxProfileData.HasDashGPD)
+{
                             MessageBox.Show("This file does not have valid Dash information, therefore achievement modding is disabled");
+                            Debug.WriteLine("This file does not have valid Dash information, therefore achievement modding is disabled");
+
+                        }
                         else if (!_appViewModel.XboxProfileData.HasValidAccount && _appViewModel.XboxProfileData.HasDashGPD)
+{
                             MessageBox.Show("This file does not have a valid user account, therefore, account block editing is disabled");
+                            Debug.WriteLine("This file does not have a valid user account, therefore, account block editing is disabled");
+
+                        }
                         else
                         {
                             MessageBox.Show("This file has no valid user information, profile - specific editing is disabled");
+                            Debug.WriteLine("This file has no valid user information, profile - specific editing is disabled");
                         }
                     }
 
+                    RefreshProfileDisplay();
                 }
                 else
                     MessageBox.Show("Error: Unknown file");
@@ -105,7 +182,7 @@ namespace Xbox360_Achivement_Unlocker.Pages
         {
             GamertagTextBox.Clear();
             XuidTextBox.Clear();
-            GamerscoreTextBox.Clear();
+            ZoneTextBox.Clear();
             LocationTextBox.Clear();
 
             _appViewModel._gamertag = "";
@@ -119,6 +196,7 @@ namespace Xbox360_Achivement_Unlocker.Pages
             _appViewModel.CurrentGameGPD = null;
             _appViewModel.CurrentFileEntry = null;
             _appViewModel.CurrentBufferFile = null;
+            _appViewModel.BackupBufferFile = null;
             _appViewModel.PathProfileFile = "";
 
             _appViewModel.ProfileIsModified = false;
@@ -135,7 +213,7 @@ namespace Xbox360_Achivement_Unlocker.Pages
                 return;
             
 
-            if (openFileDialog.FileName == null /*|| _appViewModel.Files.Contains(openFileDialog.FileName)*/)
+            if (openFileDialog.FileName == null)
                 return;
 
             if(!File.Exists(openFileDialog.FileName))
@@ -151,6 +229,9 @@ namespace Xbox360_Achivement_Unlocker.Pages
                 MessageBox.Show("Error: Unable to read the selected file.");
                 return;
             }
+            //copie backup
+            _appViewModel.BackupBufferFile = new MemoryStream(_appViewModel.CurrentBufferFile.ToArray(), writable: false);
+
             _appViewModel.PathProfileFile = openFileDialog.FileName;
             IniProfile(_appViewModel.CurrentBufferFile);
         }

@@ -169,7 +169,7 @@ namespace Xbox360_Achivement_Unlocker.Pages
 
         private void AddGameProfileBtn_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Comming Soon.", "Comming Soon", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Work in Progress...", "Comming Soon", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
 
             if (_appViewModel.XboxProfileData == null)
@@ -200,15 +200,22 @@ namespace Xbox360_Achivement_Unlocker.Pages
                     {
                         uint ID = Convert.ToUInt32(System.IO.Path.GetFileNameWithoutExtension(file), 16);
                         GameGPD gameGPD = new GameGPD(file, ID);
-                        
-                        if (_appViewModel.XboxProfileData.AddGameMemory(gameGPD))
+
+                        if (_appViewModel.XboxProfileData.AddGame(gameGPD))
                         {
                             Modified = true;
-                            _appViewModel.UpdateTitlesPlayed(NewDateTime, ID);
+                            if (!_appViewModel.UpdateTitlesPlayed(NewDateTime, ID))
+                            {
+                                MessageBox.Show(
+                                    $"The game was added, but its last-played date could not be saved: {file}",
+                                    "Add Game",
+                                    MessageBoxButton.OK,
+                                    MessageBoxImage.Warning);
+                            }
 
-                            NewDateTime = NewDateTime.AddMinutes(1);
                             Debug.WriteLine($"Added game from file: {file} with ID: {ID}");
-                            Debug.WriteLine($"Updated TitlesPlayed for game ID: {ID} with new LastPlayed date: {NewDateTime}");
+                            Debug.WriteLine($"Updated TitlesPlayed for game ID: {ID} with last-played date: {NewDateTime}");
+                            NewDateTime = NewDateTime.AddMinutes(1);
                         }
                         else
                         {
